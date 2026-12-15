@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+:root {
+  --astra-obsidian: #0d0d0c;
+  --astra-charcoal: #151515;
+  --astra-charcoal-soft: #222220;
+  --astra-ivory: #f3f0e9;
+  --astra-ivory-deep: #eae5da;
+  --astra-offwhite: #faf9f6;
+  --astra-champagne: #b69a72;
+  --astra-champagne-dark: #8c7049;
+  --astra-stone: #d8d1c5;
+  --astra-muted: #77756f;
+  --astra-body-muted: #57554f;
+  --astra-border: rgba(21, 21, 21, 0.14);
+  --astra-border-light: rgba(250, 249, 246, 0.18);
+  --page-gutter: clamp(1.25rem, 4.8vw, 5.25rem);
+  --max-editorial: 1520px;
+}
+
+@theme inline {
+  --color-obsidian: var(--astra-obsidian);
+  --color-charcoal: var(--astra-charcoal);
+  --color-charcoal-soft: var(--astra-charcoal-soft);
+  --color-ivory: var(--astra-ivory);
+  --color-ivory-deep: var(--astra-ivory-deep);
+  --color-offwhite: var(--astra-offwhite);
+  --color-champagne: var(--astra-champagne);
+  --color-champagne-dark: var(--astra-champagne-dark);
+  --color-stone: var(--astra-stone);
+  --color-muted: var(--astra-muted);
+  --color-body-muted: var(--astra-body-muted);
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--astra-ivory);
+  color: var(--astra-charcoal);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Visually hidden utility (accessible to screen readers; reveals on focus for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 9999;
+  background: var(--astra-charcoal);
+  color: var(--astra-offwhite);
+  padding: 0.85rem 1.25rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--astra-champagne);
+}
+
+/* High-contrast accessible focus ring (WCAG 2.4.7 / 1.4.11) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--astra-champagne);
+  outline-offset: 3px;
+}
+
+/* Native modal <dialog> scroll containment (Modern Web Guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(13, 13, 12, 0.72);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Prevent iOS zoom jump on inputs while maintaining luxury restraint */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  font-family: inherit;
+  font-size: max(1rem, 1em);
+}
+
+@media (pointer: coarse) {
+  button,
+  .touch-target,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select {
+    min-height: 50px;
+  }
+}
+
+/* Editorial container helper */
+.editorial-shell {
+  width: 100%;
+  max-width: var(--max-editorial);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.eyebrow-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Container-query responsive stacked data table (Modern Web Guidance: responsive-table) */
+.astra-table-region {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.astra-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.astra-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+@container (width < 680px) {
+  .astra-data-table.stack-mobile,
+  .astra-data-table.stack-mobile tbody,
+  .astra-data-table.stack-mobile tr,
+  .astra-data-table.stack-mobile th,
+  .astra-data-table.stack-mobile td {
+    display: block;
+    width: 100%;
+  }
+
+  .astra-data-table.stack-mobile thead {
+    display: none;
+  }
+
+  .astra-data-table.stack-mobile tbody tr {
+    margin-block-end: 1rem;
+    border: 1px solid var(--astra-stone);
+    background: var(--astra-offwhite);
+    padding: 0.75rem 1rem;
+  }
+
+  .astra-data-table.stack-mobile tbody td {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(21, 21, 21, 0.06);
+  }
+
+  .astra-data-table.stack-mobile tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .astra-data-table.stack-mobile tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--astra-muted);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+}
+
+/* Subtle architectural image reveal */
+.editorial-image-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--astra-stone);
+}
+
+.editorial-image-frame img {
+  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.editorial-image-frame:hover img {
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <title>Astra Homes — Admin Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Italiana&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header class="admin-topbar"><a class="brand" href="index.html">ASTRA<span>HOMES</span></a><div class="topbar-right"><span class="demo-pill">LOCAL PROTOTYPE</span><a href="index.html" target="_blank" rel="noreferrer">View website ↗</a></div></header>
+  <div class="prototype-warning"><strong>Prototype only.</strong> This dashboard uses browser local storage and has no authentication, server, access controls or cloud backup. Do not publish it as a live admin system or enter real client data. Connect Supabase Auth, database policies and private storage before production.</div>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="sidebar-caption">WORKSPACE</div>
+      <button class="side-link active" data-view="overview"><span>◫</span> Overview</button>
+      <button class="side-link" data-view="properties"><span>▧</span> Properties <i id="property-count-side">0</i></button>
+      <button class="side-link" data-view="buyer-leads"><span>↗</span> Buyer enquiries <i id="buyer-count-side">0</i></button>
+      <button class="side-link" data-view="seller-leads"><span>⌂</span> Seller enquiries <i id="seller-count-side">0</i></button>
+      <div class="sidebar-bottom"><span class="sidebar-caption">BRAND</span><div class="workspace-card"><div class="workspace-monogram">A</div><div><strong>Astra Homes</strong><small>Working brand identity</small></div></div><a href="README.md">Setup & launch notes ↗</a></div>
+    </aside>
+    <main class="admin-main">
+      <div class="page-heading"><div><p class="eyebrow" id="view-eyebrow">WORKSPACE / OVERVIEW</p><h1 id="view-title">Good morning.</h1><p id="view-subtitle">A snapshot of the property desk and client activity.</p></div><button class="primary-button" id="new-property-button">+ Add property</button></div>
+      <section class="view active" id="view-overview">
+        <div class="stat-grid"><article class="stat-card"><span>PROPERTIES</span><strong id="stat-properties">0</strong><small>Saved in this browser</small></article><article class="stat-card"><span>PUBLISHED</span><strong id="stat-published">0</strong><small>Visible in prototype catalogue</small></article><article class="stat-card"><span>BUYER ENQUIRIES</span><strong id="stat-buyers">0</strong><small>Private property briefs</small></article><article class="stat-card"><span>SELLER ENQUIRIES</span><strong id="stat-sellers">0</strong><small>Property-owner submissions</small></article></div>
+        <div class="dashboard-grid"><section class="panel"><div class="panel-heading"><div><span class="eyebrow">PROPERTY DESK</span><h2>Recently added</h2></div><button class="subtle-button" data-go="properties">View all ↗</button></div><div id="recent-properties" class="recent-list"><div class="empty-state">No properties have been added yet.</div></div></section><section class="panel"><div class="panel-heading"><div><span class="eyebrow">CLIENT ACTIVITY</span><h2>Latest enquiries</h2></div></div><div id="recent-enquiries" class="recent-list"><div class="empty-state">No enquiries recorded in this browser.</div></div></section></div>
+        <section class="panel commission-panel"><div><span class="eyebrow">INTERNAL COMMERCIAL RULE · DRAFT</span><h2>Seller commission framework</h2><p>10% of the final agreed property sale price, paid by the seller, with payment triggered once the seller has received a buyer deposit of at least 30% of the agreed purchase price. Record the seller's deposit receipt and commission status against the transaction.</p><small>Equal 50/50 ownership does not automatically mean splitting gross commission before costs, tax, and company obligations. Confirm the written mandate and obtain legal/regulatory review before using this policy commercially.</small></div><div class="commission-number"><strong>10%</strong><span>SELLER FEE</span></div></section>
+      </section>
+      <section class="view" id="view-properties">
+        <div class="toolbar"><div><h2>Property catalogue</h2><p>Manage represented properties and their publication status.</p></div><div class="toolbar-controls"><input id="property-search" type="search" placeholder="Search by title or location"><select id="property-status-filter"><option value="all">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="sold">Sold</option></select></div></div>
+        <div id="property-list" class="property-admin-list"><div class="empty-state large-empty">Your property catalogue is empty. Add a property after you have authority to represent it and have verified the listing details.</div></div>
+      </section>
+      <section class="view" id="view-buyer-leads"><div class="toolbar"><div><h2>Buyer enquiries</h2><p>Private briefs submitted through the public website prototype.</p></div></div><div id="buyer-lead-list" class="lead-list"><div class="empty-state large-empty">No buyer enquiries yet.</div></div></section>
+      <section class="view" id="view-seller-leads"><div class="toolbar"><div><h2>Seller enquiries</h2><p>Property-owner submissions awaiting review and due diligence.</p></div></div><div id="seller-lead-list" class="lead-list"><div class="empty-state large-empty">No seller enquiries yet.</div></div></section>
+    </main>
+  </div>
+
+  <dialog class="property-dialog" id="property-dialog">
+    <form id="property-form" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">PROPERTY RECORD</span><h2 id="property-dialog-title">Add a property</h2></div><button class="close-dialog" type="button" id="close-property-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" name="id">
+      <div class="dialog-grid">
+        <label class="form-field full"><span>Property title *</span><input name="title" required maxlength="100" placeholder="e.g. Contemporary detached residence"></label>
+        <label class="form-field"><span>Property type *</span><select name="type" required><option value="">Select type</option><option>Residential land</option><option>Detached home / mansion</option><option>Terrace / townhouse</option><option>Luxury apartment / penthouse</option><option>Commercial building</option></select></label>
+        <label class="form-field"><span>Location *</span><input name="location" required placeholder="e.g. Old Ikoyi, Lagos"></label>
+        <label class="form-field"><span>Asking price (NGN) *</span><input name="price" required type="number" min="1" step="1" placeholder="250000000"></label>
+        <label class="form-field"><span>Publication status</span><select name="status"><option value="draft">Draft</option><option value="published">Published</option><option value="sold">Sold</option></select></label>
+        <label class="form-field"><span>Bedrooms</span><input name="bedrooms" type="number" min="0" placeholder="Optional"></label>
+        <label class="form-field"><span>Bathrooms</span><input name="bathrooms" type="number" min="0" placeholder="Optional"></label>
+        <label class="form-field"><span>Land / floor area</span><input name="area" placeholder="e.g. 650 sqm"></label>
+        <label class="form-field"><span>Featured image URL</span><input name="imageUrl" type="url" placeholder="https://..."></label>
+        <label class="form-field full"><span>Upload a temporary image preview (max 1 MB)</span><input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>Local prototype only. Production uploads should go to private cloud storage after validation.</small></label>
+        <label class="form-field full"><span>Property description *</span><textarea name="description" rows="4" required placeholder="Describe the property accurately. Include only verified details."></textarea></label>
+        <label class="check-field full"><input name="authorityConfirmed" type="checkbox"><span>I confirm that written authority to market this property has been obtained and listing details are ready for review.</span></label>
+      </div>
+      <p class="dialog-hint">Do not publish a property until the owner mandate, ownership/authority, title documents, price, images and material claims have been checked by the company.</p>
+      <div class="dialog-actions"><button type="button" class="subtle-button" id="cancel-property">Cancel</button><button type="submit" class="primary-button">Save property</button></div>
+      <p id="property-form-feedback" class="dialog-feedback" role="status"></p>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,400 @@
+-- ============================================================================
+-- ASTRA HOMES — MIGRATION 0003: REFERENCE SEED DATA
+-- Seeds default site settings, internal business policy, both founders,
+-- all 16 Lagos target neighbourhoods, and luxury amenities.
+-- STRICTLY ZERO FABRICATED PROPERTY LISTINGS OR FAKE CONTACT CREDENTIALS.
+-- ============================================================================
+
+INSERT INTO public.site_settings (
+  id,
+  brand_name,
+  is_provisional_brand,
+  legal_company_name,
+  legal_status_disclaimer,
+  company_structure_note,
+  positioning_statement,
+  hero_eyebrow,
+  hero_headline,
+  hero_supporting_text,
+  official_phone,
+  official_email,
+  whatsapp_number,
+  office_location_label,
+  office_address
+)
+VALUES (
+  'default',
+  'ASTRA HOMES',
+  TRUE,
+  NULL,
+  'Astra Homes is a provisional working brand identity pending CAC name availability search, reservation and incorporation. It is not represented as a CAC-registered company or LASRERA-licensed operator.',
+  'Intended Nigerian Private Company Limited by Shares (50% / 50% equal founder ownership, subject to final incorporation documents and legal advice).',
+  'Exceptional properties. Thoughtfully represented.',
+  'LAGOS · PRIVATE PROPERTY BROKERAGE & ADVISORY',
+  'Spaces That Define A Legacy.',
+  'A considered collection of exceptional properties across Lagos, thoughtfully represented for those who value distinction, location and lasting value.',
+  NULL,
+  NULL,
+  NULL,
+  'Lagos, Nigeria',
+  NULL
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.internal_business_settings (
+  id,
+  default_commission_percentage,
+  deposit_trigger_percentage,
+  commission_policy_legal_notice,
+  notification_recipients,
+  personal_data_retention_days
+)
+VALUES (
+  'default',
+  10.00,
+  30.00,
+  'Internal working commercial policy: fixed 10% seller-paid commission calculated on final agreed property sale price, triggered upon verified seller receipt of a buyer deposit >= 30% of agreed purchase price. Associated seller-mandate wording must undergo Lagos real-estate legal and regulatory review before commercial execution.',
+  '[]'::jsonb,
+  730
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- FOUNDER PROFILES (Strictly truthful, equal 50/50 intended ownership, zero invented credentials)
+INSERT INTO public.founder_profiles (
+  slug,
+  full_name,
+  legal_name_note,
+  title,
+  ownership_percentage,
+  biography,
+  responsibilities,
+  portrait_url,
+  portrait_initials,
+  display_order,
+  is_visible
+)
+VALUES
+  (
+    'divine',
+    'Divine Ahaiwe Chinwendu',
+    'Intended Shareholder & Director (subject to incorporation documents)',
+    'Co-Founder | Property Advisory & Client Relations',
+    50.00,
+    'Leads property sourcing, owner relationships, and private buyer advisory at Astra Homes. Focused on direct acquisition conversations with landlords, developers, and authorised property representatives, while guiding prospective buyers with discretion from initial brief through private inspection and sales negotiation.',
+    '["Property sourcing and acquisition", "Direct prospecting", "Building relationships with landlords and property owners", "Building partnerships with developers and property representatives", "Identifying properties suitable for the company''s portfolio", "Understanding client property requirements", "Buyer relationship management", "Property tours and inspection coordination", "Sales negotiations and follow-up", "Client acquisition and commercial relationships"]'::jsonb,
+    '/images/founders/divine-ahaiwe-chinwendu.jpg',
+    'DAC',
+    1,
+    TRUE
+  ),
+  (
+    'praise-godswill-sunday',
+    'Praise Godswill Sunday',
+    'Intended Shareholder & Director (subject to incorporation documents)',
+    'Co-Founder | Strategy, Technology & Brand Experience',
+    50.00,
+    'Leads corporate strategy, brand positioning, digital product architecture, and operational systems at Astra Homes. Focused on designing the client experience, brokerage infrastructure, administration workflows, and reporting discipline that support transparent property representation.',
+    '["Company strategy and business development", "Brand development and positioning", "Technology architecture", "Website development and management", "Digital marketing infrastructure", "Digital operations", "Administration systems", "Client experience and digital product design", "Business automation", "Operational processes and reporting", "Technology-led business expansion"]'::jsonb,
+    '/images/founders/praise-godswill-sunday.jpg',
+    'PGS',
+    2,
+    TRUE
+  )
+ON CONFLICT (slug) DO NOTHING;
+
+-- ALL 16 LAGOS TARGET LOCATIONS (Zero fabricated statistics, returns, or fake inventory)
+INSERT INTO public.locations (
+  slug,
+  name,
+  market_tier,
+  tier_label,
+  short_summary,
+  editorial_intro,
+  lifestyle_positioning,
+  relevant_categories,
+  editorial_image_url,
+  editorial_image_alt,
+  editorial_image_register_id,
+  seo_title,
+  seo_description,
+  display_order
+)
+VALUES
+  (
+    'banana-island',
+    'Banana Island',
+    'ultra_premium',
+    'Ultra-Premium Lagos',
+    'Gated waterfront peninsula defined by private residences, generous plots, and discreet residential living.',
+    'Banana Island stands among Lagos''s most private residential enclaves—a planned waterfront community characterised by detached mansions, luxury apartments, and controlled estate access off Ikoyi.',
+    'Suited to buyers seeking maximum privacy, waterfront proximity, statement detached residences, penthouses, or rare residential plots within a low-density gated environment.',
+    '["Luxury detached mansions", "Detached duplexes", "Penthouses", "Luxury apartments", "Premium estate plots"]'::jsonb,
+    'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a contemporary private luxury residence',
+    'ED-LOC-ULTRA',
+    'Banana Island Properties for Sale | Astra Homes Lagos',
+    'Explore verified residential homes, penthouses, and estate plots available for sale in Banana Island, Lagos through Astra Homes private representation.',
+    1
+  ),
+  (
+    'old-ikoyi',
+    'Old Ikoyi',
+    'ultra_premium',
+    'Ultra-Premium Lagos',
+    'Tree-lined avenues, diplomatic heritage, expansive compounds, and contemporary vertical residences.',
+    'Old Ikoyi pairs mature residential avenues and established privacy with some of Lagos''s most distinguished contemporary apartment towers, detached compounds, and land holdings.',
+    'Appeals to principals, families, and institutional buyers who prioritise central island connectivity alongside quiet residential streets and generous plot proportions.',
+    '["Luxury detached mansions", "Luxury apartments", "Penthouses", "Residential land", "Commercial buildings"]'::jsonb,
+    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a contemporary detached residence with landscaped courtyard',
+    'ED-HERO-01',
+    'Old Ikoyi Properties for Sale | Astra Homes Lagos',
+    'Discover represented luxury residences, penthouses, and land for sale in Old Ikoyi, Lagos with Astra Homes.',
+    2
+  ),
+  (
+    'parkview-estate',
+    'Parkview Estate',
+    'ultra_premium',
+    'Ultra-Premium Lagos',
+    'Established residential estate in Ikoyi offering composed family residences and accessible island connections.',
+    'Parkview Estate offers an established residential setting within Ikoyi, known for detached family homes, contemporary townhouses, and private residential compounds.',
+    'Well suited to families and private buyers looking for an Ikoyi residential address balancing serenity with direct access to Victoria Island and the Third Mainland corridor.',
+    '["Detached duplexes", "Luxury detached mansions", "Terraced houses", "Townhouses", "Residential land"]'::jsonb,
+    'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a refined modern residence exterior',
+    'ED-ARCH-DETAIL',
+    'Parkview Estate Ikoyi Properties for Sale | Astra Homes',
+    'Browse verified houses, townhouses, and plots for sale in Parkview Estate, Ikoyi, thoughtfully represented by Astra Homes.',
+    3
+  ),
+  (
+    'osborne-foreshore',
+    'Osborne Foreshore',
+    'ultra_premium',
+    'Ultra-Premium Lagos',
+    'Lagoon-facing gated phases in Ikoyi featuring organised residential streets and waterfront perspectives.',
+    'Osborne Foreshore combines gated residential phases along the Ikoyi shoreline with swift connections to the mainland and Victoria Island commercial districts.',
+    'Attracts buyers seeking structured estate living, contemporary detached homes, and luxury apartments within the wider Ikoyi residential corridor.',
+    '["Detached duplexes", "Luxury apartments", "Penthouses", "Premium estate plots", "Townhouses"]'::jsonb,
+    'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85',
+    'Editorial interior photograph of an open contemporary living space',
+    'ED-INT-02',
+    'Osborne Foreshore Ikoyi Properties for Sale | Astra Homes',
+    'Explore verified properties for sale in Osborne Foreshore, Ikoyi, Lagos through Astra Homes private property advisory.',
+    4
+  ),
+  (
+    'eko-atlantic',
+    'Eko Atlantic',
+    'ultra_premium',
+    'Ultra-Premium Lagos',
+    'Master-planned coastal district adjacent to Victoria Island designed for high-rise living and flagship commercial assets.',
+    'Eko Atlantic represents a modern coastal urban district adjoining Victoria Island, structured around high-specification residential towers, commercial plots, and corporate buildings.',
+    'Positioned for buyers and corporate principals seeking elevated oceanfront apartments, penthouses, commercial land, or purpose-built commercial buildings.',
+    '["Luxury apartments", "Penthouses", "Commercial land", "Commercial buildings", "Office buildings"]'::jsonb,
+    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a modern glass commercial tower',
+    'ED-COMM-05',
+    'Eko Atlantic Properties for Sale | Astra Homes Lagos',
+    'View represented luxury apartments, commercial land, and buildings for sale in Eko Atlantic, Lagos.',
+    5
+  ),
+  (
+    'ikoyi',
+    'Ikoyi',
+    'prime_lagos',
+    'Prime Lagos',
+    'Prestigious island district uniting residential calm, private clubs, and proximity to Lagos''s commercial core.',
+    'Across its wider residential avenues and crescents, Ikoyi remains a benchmark address in Lagos for refined apartments, townhouses, detached residences, and select commercial offices.',
+    'Chosen by buyers who value central island prestige, established streetscapes, and enduring residential and commercial desirability.',
+    '["Luxury apartments", "Penthouses", "Detached duplexes", "Townhouses", "Office buildings"]'::jsonb,
+    'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a contemporary luxury residence interior',
+    'ED-LOC-PRIME',
+    'Ikoyi Properties for Sale | Astra Homes Lagos',
+    'Explore verified residential and commercial properties for sale in Ikoyi, Lagos with Astra Homes.',
+    6
+  ),
+  (
+    'victoria-island',
+    'Victoria Island',
+    'prime_lagos',
+    'Prime Lagos',
+    'Lagos''s primary corporate, hospitality, and cosmopolitan residential district.',
+    'Victoria Island anchors corporate headquarters, dining, hospitality, and luxury vertical residences—making it focal for both executive residential acquisitions and investment-grade commercial buildings.',
+    'Ideal for buyers seeking executive apartments, penthouses, office buildings, or commercial real estate at the centre of Lagos business life.',
+    '["Luxury apartments", "Penthouses", "Office buildings", "Commercial buildings", "Investment-grade commercial property"]'::jsonb,
+    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of contemporary commercial architecture',
+    'ED-COMM-05',
+    'Victoria Island Properties for Sale | Astra Homes Lagos',
+    'Browse verified luxury apartments, penthouses, and commercial buildings for sale in Victoria Island, Lagos.',
+    7
+  ),
+  (
+    'oniru',
+    'Oniru',
+    'prime_lagos',
+    'Prime Lagos',
+    'Private coastal enclave bridging Victoria Island and Lekki Phase 1 with contemporary residential developments.',
+    'Situated immediately east of Victoria Island, Oniru offers direct proximity to corporate districts alongside modern apartments, terraces, and detached homes.',
+    'Suited to professionals and families seeking swift access to Victoria Island and Ikoyi within a dedicated residential neighbourhood.',
+    '["Luxury apartments", "Terraced houses", "Townhouses", "Detached duplexes", "Residential land"]'::jsonb,
+    'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of modern multi-level townhouse residences',
+    'ED-TOWN-04',
+    'Oniru Properties for Sale | Astra Homes Lagos',
+    'Discover verified apartments, townhouses, and residences for sale in Oniru, Lagos through Astra Homes.',
+    8
+  ),
+  (
+    'lekki-phase-1',
+    'Lekki Phase 1',
+    'prime_lagos',
+    'Prime Lagos',
+    'Vibrant residential and commercial hub offering contemporary architecture and immediate island connectivity.',
+    'Lekki Phase 1 blends active lifestyle amenities with modern architectural detached duplexes, townhouses, apartments, and high-visibility commercial buildings.',
+    'Appeals to buyers seeking modern architectural design, strong connectivity to Ikoyi via the Lekki-Ikoyi Link Bridge, or commercial premises in an active urban setting.',
+    '["Detached duplexes", "Terraced houses", "Luxury apartments", "Commercial buildings", "Residential land"]'::jsonb,
+    'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=85',
+    'Editorial photograph of a refined contemporary home interior',
+    'ED-LOC-PRIME',
+    'Lekki Phase 1 Properties for Sale | Astra Homes Lagos',
+    'Explore verified detached homes, apartments, land, and commercial buildings for sale in Lekki Phase 1, Lagos.',
+    9
+  ),
+  (
+    'ikate',
+    'Ikate',
+    'emerging_luxury',
+    'Emerging Luxury Corridor',
+    'Well-connected residential pocket just beyond Lekki Phase 1 featuring contemporary gated estates and apartments.',
+    'Ikate sits along the primary Lekki corridor within close reach of Lekki Phase 1 and Victoria Island, hosting contemporary apartments, terraces, and detached residences.',
+    'Well matched to buyers seeking modern residential layouts and convenient access to prime island employment and lifestyle centres.',
+    '["Detached duplexes", "Terraced houses", "Townhouses", "Luxury apartments", "Residential land"]'::jsonb,
+    'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a modern house with landscaped grounds',
+    'ED-LOC-EMERGING',
+    'Ikate Lekki Properties for Sale | Astra Homes Lagos',
+    'Find verified houses, terraces, and apartments for sale in Ikate, Lekki, Lagos with Astra Homes.',
+    10
+  ),
+  (
+    'orchid',
+    'Orchid',
+    'emerging_luxury',
+    'Emerging Luxury Corridor',
+    'Expanding residential corridor known for gated micro-estates, modern duplexes, and family townhouses.',
+    'The Orchid corridor near Chevron Toll Plaza has developed around private residential courts featuring contemporary detached duplexes and terraced family homes.',
+    'Suited to upper-middle and premium residential buyers seeking contemporary space within gated residential compounds.',
+    '["Detached duplexes", "Terraced houses", "Townhouses", "Premium estate plots"]'::jsonb,
+    'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a contemporary residence',
+    'ED-LOC-EMERGING',
+    'Orchid Lekki Properties for Sale | Astra Homes Lagos',
+    'Browse verified detached duplexes and terraced homes for sale along Orchid, Lekki, Lagos.',
+    11
+  ),
+  (
+    'osapa-london',
+    'Osapa London',
+    'emerging_luxury',
+    'Emerging Luxury Corridor',
+    'Established Lekki residential district home to gated estates and contemporary detached residences.',
+    'Osapa London encompasses several established residential estates along the Lekki corridor, noted for spacious detached duplexes, mansions, and townhouses.',
+    'Attracts families and private homeowners looking for contemporary architectural finishes within established Lekki estates.',
+    '["Detached duplexes", "Luxury detached mansions", "Terraced houses", "Townhouses", "Residential land"]'::jsonb,
+    'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of contemporary residential architecture',
+    'ED-TOWN-04',
+    'Osapa London Properties for Sale | Astra Homes Lagos',
+    'Explore verified detached duplexes, townhouses, and land for sale in Osapa London, Lekki, Lagos.',
+    12
+  ),
+  (
+    'chevron',
+    'Chevron',
+    'emerging_luxury',
+    'Emerging Luxury Corridor',
+    'Organised residential estates anchored by tranquil streets and dependable family living.',
+    'The Chevron Drive axis and its surrounding gated estates offer structured residential communities favoured by families seeking security and calm.',
+    'Ideal for buyers prioritising gated residential order, detached family homes, and estate plots along the Lekki corridor.',
+    '["Detached duplexes", "Terraced houses", "Townhouses", "Premium estate plots"]'::jsonb,
+    'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1800&q=85',
+    'Editorial photograph of a contemporary residence with garden',
+    'ED-LOC-EMERGING',
+    'Chevron Lekki Properties for Sale | Astra Homes Lagos',
+    'View verified residential properties and estate plots for sale in Chevron, Lekki, Lagos with Astra Homes.',
+    13
+  ),
+  (
+    'ajah',
+    'Ajah',
+    'emerging_luxury',
+    'Emerging Luxury Corridor',
+    'Gateway corridor to eastern Lekki offering emerging gated estates, residential plots, and family homes.',
+    'Ajah connects the central Lekki axis to expanding residential estates and land opportunities suited to upper-middle residential buyers and long-term owners.',
+    'Positioned for buyers seeking accessible detached homes, terraces, and verified residential plots within structured estates.',
+    '["Detached duplexes", "Terraced houses", "Residential land", "Premium estate plots"]'::jsonb,
+    'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85',
+    'Editorial photograph of open landscaped horizon representing residential land',
+    'ED-LAND-03',
+    'Ajah Properties for Sale | Astra Homes Lagos',
+    'Discover verified homes and residential land for sale in Ajah, Lagos, represented by Astra Homes.',
+    14
+  ),
+  (
+    'ikeja-gra',
+    'Ikeja GRA',
+    'premium_mainland',
+    'Premium Mainland',
+    'The mainland''s foremost low-density heritage address, prized for generous plots, privacy, and airport proximity.',
+    'Ikeja GRA stands as the premier residential enclave on the Lagos Mainland—characterised by broad avenues, substantial detached residences, gated courts, and proximity to the seat of state administration and international airport.',
+    'Preferred by mainland principals, executives, and families who demand island-calibre architecture and privacy on the Lagos Mainland.',
+    '["Luxury detached mansions", "Detached duplexes", "Townhouses", "Residential land", "Commercial buildings"]'::jsonb,
+    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a distinguished contemporary detached residence',
+    'ED-LOC-MAINLAND',
+    'Ikeja GRA Properties for Sale | Astra Homes Lagos',
+    'Explore verified luxury residences, townhouses, and land for sale in Ikeja GRA, Lagos Mainland with Astra Homes.',
+    15
+  ),
+  (
+    'magodo-phase-2',
+    'Magodo Phase 2',
+    'premium_mainland',
+    'Premium Mainland',
+    'Controlled-access mainland residential estate known for family residences and orderly neighbourhood planning.',
+    'Magodo GRA Phase 2 (Shangisha) is one of the Lagos Mainland''s best-known gated residential estates, offering detached family duplexes, contemporary rebuilds, and residential plots with swift expressway connectivity.',
+    'Suited to families and mainland homeowners seeking an established gated estate environment with strong residential community character.',
+    '["Detached duplexes", "Luxury detached mansions", "Terraced houses", "Premium estate plots"]'::jsonb,
+    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
+    'Editorial architectural photograph of a modern detached family home',
+    'ED-LOC-MAINLAND',
+    'Magodo Phase 2 Properties for Sale | Astra Homes Lagos',
+    'Browse verified detached houses and residential plots for sale in Magodo Phase 2, Lagos with Astra Homes.',
+    16
+  )
+ON CONFLICT (slug) DO NOTHING;
+
+-- CURATED PROPERTY AMENITIES
+INSERT INTO public.property_amenities (slug, name, category_group)
+VALUES
+  ('private-swimming-pool', 'Private Swimming Pool', 'lifestyle'),
+  ('private-cinema', 'Private Cinema Room', 'lifestyle'),
+  ('rooftop-terrace', 'Rooftop Lounge & Terrace', 'lifestyle'),
+  ('waterfront-access', 'Waterfront / Jetty Access', 'exterior'),
+  ('private-elevator', 'Private Passenger Elevator', 'architecture'),
+  ('smart-home-automation', 'Smart Home Automation', 'technology'),
+  ('fitted-wet-dry-kitchen', 'Fitted Wet & Dry Kitchens', 'interior'),
+  ('boys-quarters', 'Staff Quarters (BQ)', 'utility'),
+  ('gated-estate-security', '24-Hour Gated Estate Security', 'security'),
+  ('dedicated-power-backup', 'Dedicated Power & Inverter System', 'utility'),
+  ('water-treatment-plant', 'Water Treatment System', 'utility'),
+  ('gym-wellness-suite', 'Private Gym / Wellness Suite', 'lifestyle'),
+  ('double-height-living', 'Double-Height Principal Living Room', 'architecture'),
+  ('ample-secure-parking', 'Multi-Car Private Compound Parking', 'exterior'),
+  ('central-air-conditioning', 'Concealed / Central Air Conditioning', 'technology'),
+  ('dedicated-office-study', 'Private Study / Home Office', 'interior')
+ON CONFLICT (slug) DO NOTHING;

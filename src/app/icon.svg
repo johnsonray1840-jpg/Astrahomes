@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Astra Homes monogram">
+  <rect width="64" height="64" fill="#151515"/>
+  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#B69A72" stroke-opacity="0.45" stroke-width="1"/>
+  <path d="M32 13L17.5 49H22.2L26.1 39H37.9L41.8 49H46.5L32 13ZM27.7 34.8L32 23.4L36.3 34.8H27.7Z" fill="#FAF9F6"/>
+</svg>
