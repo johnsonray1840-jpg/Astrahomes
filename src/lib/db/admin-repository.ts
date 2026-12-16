@@ -2708,6 +2708,136 @@ export async function updateFounderProfileRecord(
   });
 }
 
+export async function updateBuyerPersonalData(
+  actor: Profile,
+  params: {
+    enquiryId: string;
+    fullName: string;
+    email: string;
+    phone: string;
+  }
+): Promise<void> {
+  if (!['founder', 'admin'].includes(actor.role)) {
+    throw new Error('Only a Founder or Administrator may correct personal data.');
+  }
+
+  if (isSupabaseConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase
+      .from('buyer_enquiries')
+      .update({
+        full_name: params.fullName,
+        email: params.email,
+        phone: params.phone,
+      })
+      .eq('id', params.enquiryId);
+    if (error) throw new Error(error.message);
+    await supabase.from('audit_logs').insert({
+      actor_id: actor.id,
+      actor_email: actor.email,
+      actor_role: actor.role,
+      action: 'privacy.personal_data_corrected',
+      entity_type: 'buyer_enquiry',
+      entity_id: params.enquiryId,
+      summary: `Corrected buyer enquiry contact details for ${params.fullName}.`,
+    });
+    return;
+  }
+
+  await withAuthenticatedRls(actor.id, async (db) => {
+    await db.query(
+      `UPDATE public.buyer_enquiries
+       SET full_name = $1, email = $2, phone = $3
+       WHERE id = $4`,
+      [params.fullName, params.email, params.phone, params.enquiryId]
+    );
+    await recordAuditLocal(
+      db,
+      actor,
+      'privacy.personal_data_corrected',
+      'buyer_enquiry',
+      params.enquiryId,
+      `Corrected buyer enquiry contact details for ${params.fullName}.`
+    );
+  });
+}
+
+export async function updateSellerEnquiryPersonalData(
+  actor: Profile,
+  params: {
+    sellerEnquiryId: string;
+    fullName: string;
+    email: string;
+    phone: string;
+  }
+): Promise<void> {
+  if (!['founder', 'admin'].includes(actor.role)) {
+    throw new Error('Only a Founder or Administrator may correct personal data.');
+  }
+
+  if (isSupabaseConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    const { data: row, error } = await supabase
+      .from('seller_enquiries')
+      .update({
+        full_name: params.fullName,
+        email: params.email,
+        phone: params.phone,
+      })
+      .eq('id', params.sellerEnquiryId)
+      .select('seller_id')
+      .single();
+    if (error) throw new Error(error.message);
+
+    const sellerId = (row as Record<string, unknown> | null)?.seller_id;
+    if (sellerId) {
+      await supabase
+        .from('sellers')
+        .update({
+          full_name: params.fullName,
+          email: params.email,
+          phone: params.phone,
+        })
+        .eq('id', String(sellerId));
+    }
+    await supabase.from('audit_logs').insert({
+      actor_id: actor.id,
+      actor_email: actor.email,
+      actor_role: actor.role,
+      action: 'privacy.personal_data_corrected',
+      entity_type: 'seller_enquiry',
+      entity_id: params.sellerEnquiryId,
+      summary: `Corrected seller enquiry contact details for ${params.fullName}.`,
+    });
+    return;
+  }
+
+  await withAuthenticatedRls(actor.id, async (db) => {
+    const res = await db.query<{ seller_id: string | null }>(
+      `UPDATE public.seller_enquiries
+       SET full_name = $1, email = $2, phone = $3
+       WHERE id = $4
+       RETURNING seller_id`,
+      [params.fullName, params.email, params.phone, params.sellerEnquiryId]
+    );
+    const sellerId = res.rows[0]?.seller_id;
+    if (sellerId) {
+      await db.query(
+        `UPDATE public.sellers SET full_name = $1, email = $2, phone = $3 WHERE id = $4`,
+        [params.fullName, params.email, params.phone, sellerId]
+      );
+    }
+    await recordAuditLocal(
+      db,
+      actor,
+      'privacy.personal_data_corrected',
+      'seller_enquiry',
+      params.sellerEnquiryId,
+      `Corrected seller enquiry contact details for ${params.fullName}.`
+    );
+  });
+}
+
 /**
  * Privacy & NDPA personal data deletion control (Section 17):
  * Allows founders/administrators to erase a buyer or seller enquiry's personal data upon valid request.

@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import { getPublicSiteContext } from '@/lib/db/public-repository';
+import { DEFAULT_LEGAL_STATUS_DISCLAIMER } from '@/lib/domain/reference-fallback';
 
 export const metadata: Metadata = {
   title: 'Privacy Notice',
   description:
-    'Astra Homes Privacy Notice covering personal data collection, confidential storage, retention periods, and data subject rights.',
+    'Astra Homes Privacy Notice covering personal data collection, PostgreSQL Row Level Security isolation, private document storage, and data subject correction and erasure rights.',
   alternates: { canonical: '/privacy' },
 };
 
 export default async function PrivacyNoticePage() {
   const { siteSettings } = await getPublicSiteContext();
+  const statusDisclosure =
+    siteSettings.legal_status_disclaimer?.trim() || DEFAULT_LEGAL_STATUS_DISCLAIMER;
 
   return (
     <div className="bg-ivory py-16 sm:py-24">
@@ -25,12 +28,12 @@ export default async function PrivacyNoticePage() {
         <div className="bg-offwhite border border-stone p-7 sm:p-10 space-y-6 text-sm text-body-muted leading-relaxed">
           <section className="space-y-2">
             <h2 className="font-editorial text-2xl text-charcoal">1. Identity & Scope</h2>
-            <p>{siteSettings.legal_status_disclaimer}</p>
+            <p>{statusDisclosure}</p>
             <p>
               This Privacy Notice explains how personal and property information submitted through
               our Private Property Enquiries, Sell With Us submissions, Inspection Requests, and
-              Consultation forms is collected, safeguarded, retained, and erased in alignment with
-              the Nigeria Data Protection Act (NDPA).
+              Consultation forms is collected, safeguarded, retained, corrected, and erased in
+              alignment with the Nigeria Data Protection Act (NDPA).
             </p>
           </section>
 
@@ -38,8 +41,8 @@ export default async function PrivacyNoticePage() {
             <h2 className="font-editorial text-2xl text-charcoal">2. Information We Collect</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Contact & Identity Data:</strong> Name, email address, telephone/WhatsApp
-                number, and ownership or representation relationship.
+                <strong>Contact & Identity Data:</strong> Full name, email address, telephone /
+                WhatsApp number, and property ownership or representation relationship.
               </li>
               <li>
                 <strong>Property Acquisition Briefs:</strong> Preferred Lagos locations, budget
@@ -51,22 +54,36 @@ export default async function PrivacyNoticePage() {
                 voluntarily uploaded for due diligence.
               </li>
               <li>
-                <strong>Technical Security Metadata:</strong> IP address and submission timestamps
-                used solely for rate limiting, anti-spam protection, and security audit logging.
+                <strong>Technical Security Metadata:</strong> Client IP address and submission
+                timestamps used for sliding-window rate limiting, anti-spam verification, and
+                security audit logging.
               </li>
             </ul>
           </section>
 
           <section className="space-y-2">
             <h2 className="font-editorial text-2xl text-charcoal">
-              3. Confidentiality & Storage Controls
+              3. Implemented Technical & Access Controls
             </h2>
-            <p>
-              Buyer briefs, seller personal details, confidential exact street addresses, and
-              uploaded ownership documents are never displayed on the public website. Supporting
-              seller documents are isolated in private cloud/server storage buckets and accessed
-              solely by authorised administrators via short-lived cryptographically signed URLs.
-            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>
+                <strong>Database Row Level Security (RLS):</strong> Buyer enquiries, seller records,
+                confidential street addresses, and transaction records are protected by PostgreSQL
+                Row Level Security policies that deny unauthenticated public access. Public visitors
+                can read only approved, published property listings.
+              </li>
+              <li>
+                <strong>Private Document Storage & Signed URLs:</strong> Supporting seller documents
+                uploaded through Sell With Us or the administration desk are stored in a non-public
+                private storage bucket and served solely to authenticated administrators via
+                short-lived (5-minute) signed URLs.
+              </li>
+              <li>
+                <strong>Authenticated Administration & Audit Trail:</strong> Administrative
+                endpoints require server-verified authentication, and data changes, views, and
+                erasures are recorded in an internal audit log.
+              </li>
+            </ul>
           </section>
 
           <section className="space-y-2">
@@ -76,9 +93,9 @@ export default async function PrivacyNoticePage() {
             <p>
               Enquiry records are retained only for as long as reasonably required to fulfil the
               advisory relationship, comply with transaction audit duties, or adhere to our
-              configured retention schedule. You may request access to, correction of, or deletion
-              of your personal enquiry data by contacting our advisory desk, and authorised
-              administrators maintain dedicated erasure controls within our operations system.
+              configured retention period. You may request access to, correction of, or erasure of
+              your personal enquiry data via our advisory desk; authorised administrators have
+              built-in correction and permanent deletion controls within the administration suite.
             </p>
           </section>
         </div>

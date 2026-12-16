@@ -385,7 +385,7 @@ export default async function HomePage() {
 
                   <div className="relative z-10 flex items-center justify-between gap-2 text-[0.65rem] tracking-[0.2em] uppercase text-champagne">
                     <span>{meta.indexLabel}</span>
-                    <span>{group.items.length} ENCLAVES</span>
+                    {group.items.length > 0 && <span>{group.items.length} ENCLAVES</span>}
                   </div>
 
                   <div className="relative z-10 mt-16">

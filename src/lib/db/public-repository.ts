@@ -1,4 +1,10 @@
 import { PRICE_SEGMENTS } from '@/lib/domain/constants';
+import {
+  FALLBACK_AMENITIES,
+  FALLBACK_FOUNDERS,
+  FALLBACK_LOCATIONS,
+  FALLBACK_SITE_SETTINGS,
+} from '@/lib/domain/reference-fallback';
 import { generateReferenceCode } from '@/lib/domain/format';
 import { dispatchOutboundNotification } from '@/lib/notifications/service';
 import { isSupabaseConfigured, isSupabaseServiceConfigured } from '@/lib/supabase/config';
@@ -37,66 +43,6 @@ export interface PublicSiteContext {
   locations: LocationRecord[];
   amenities: PropertyAmenity[];
 }
-
-const FALLBACK_FOUNDERS: FounderProfile[] = [
-  {
-    id: 'fallback-divine',
-    slug: 'divine',
-    full_name: 'Divine Ahaiwe Chinwendu',
-    legal_name_note: 'Intended Shareholder & Director (subject to incorporation documents)',
-    title: 'Co-Founder | Property Advisory & Client Relations',
-    ownership_percentage: 50,
-    biography:
-      'Leads property sourcing, owner relationships, and private buyer advisory at Astra Homes. Focused on direct acquisition conversations with landlords, developers, and authorised property representatives, while guiding prospective buyers with discretion from initial brief through private inspection and sales negotiation.',
-    responsibilities: [
-      'Property sourcing and acquisition',
-      'Direct prospecting',
-      'Building relationships with landlords and property owners',
-      'Building partnerships with developers and property representatives',
-      "Identifying properties suitable for the company's portfolio",
-      'Understanding client property requirements',
-      'Buyer relationship management',
-      'Property tours and inspection coordination',
-      'Sales negotiations and follow-up',
-      'Client acquisition and commercial relationships',
-    ],
-    portrait_url: '/images/founders/divine-ahaiwe-chinwendu.jpg',
-    portrait_initials: 'DAC',
-    display_order: 1,
-    is_visible: true,
-    created_at: '2026-12-15T00:00:00.000Z',
-    updated_at: '2026-12-15T00:00:00.000Z',
-  },
-  {
-    id: 'fallback-praise',
-    slug: 'praise-godswill-sunday',
-    full_name: 'Praise Godswill Sunday',
-    legal_name_note: 'Intended Shareholder & Director (subject to incorporation documents)',
-    title: 'Co-Founder | Strategy, Technology & Brand Experience',
-    ownership_percentage: 50,
-    biography:
-      "Leads corporate strategy, brand positioning, digital product architecture, and operational systems at Astra Homes. Focused on designing the client experience, brokerage infrastructure, administration workflows, and reporting discipline that support transparent property representation.",
-    responsibilities: [
-      'Company strategy and business development',
-      'Brand development and positioning',
-      'Technology architecture',
-      'Website development and management',
-      'Digital marketing infrastructure',
-      'Digital operations',
-      'Administration systems',
-      'Client experience and digital product design',
-      'Business automation',
-      'Operational processes and reporting',
-      'Technology-led business expansion',
-    ],
-    portrait_url: '/images/founders/praise-godswill-sunday.jpg',
-    portrait_initials: 'PGS',
-    display_order: 2,
-    is_visible: true,
-    created_at: '2026-12-15T00:00:00.000Z',
-    updated_at: '2026-12-15T00:00:00.000Z',
-  },
-];
 
 export interface PublishedPropertyFilterParams {
   query?: string;
@@ -155,18 +101,22 @@ export async function getPublicSiteContext(): Promise<PublicSiteContext> {
     const mappedFounders = (foundersRes.data ?? []).map((r) =>
       mapFounderRow(r as Record<string, unknown>)
     );
+    const mappedLocations = (locationsRes.data ?? []).map((r) => {
+      const mapped = mapLocationRow(r as Record<string, unknown>);
+      mapped.published_property_count = countsByLocation.get(mapped.id) ?? 0;
+      return mapped;
+    });
+    const mappedAmenities = (amenitiesRes.data ?? []).map((r) =>
+      mapAmenityRow(r as Record<string, unknown>)
+    );
 
     return {
-      siteSettings: mapSiteSettingsRow(
-        (settingsRes.data as Record<string, unknown> | null) ?? {}
-      ),
+      siteSettings: settingsRes.data
+        ? mapSiteSettingsRow(settingsRes.data as Record<string, unknown>)
+        : FALLBACK_SITE_SETTINGS,
       founders: mappedFounders.length > 0 ? mappedFounders : FALLBACK_FOUNDERS,
-      locations: (locationsRes.data ?? []).map((r) => {
-        const mapped = mapLocationRow(r as Record<string, unknown>);
-        mapped.published_property_count = countsByLocation.get(mapped.id) ?? 0;
-        return mapped;
-      }),
-      amenities: (amenitiesRes.data ?? []).map((r) => mapAmenityRow(r as Record<string, unknown>)),
+      locations: mappedLocations.length > 0 ? mappedLocations : FALLBACK_LOCATIONS,
+      amenities: mappedAmenities.length > 0 ? mappedAmenities : FALLBACK_AMENITIES,
     };
   }
 

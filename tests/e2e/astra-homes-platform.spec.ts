@@ -29,11 +29,36 @@ test.describe.serial('Astra Homes — End-to-End Production Verification Suite',
     expect(bodyText).toContain('provisional working brand identity');
     expect(bodyText).not.toContain('10% commission');
 
-    // Navigate to Locations directory & individual Lagos location landing page
+    // Verify homepage location tiers never show 0 ENCLAVES and show accurate 5/4/5/2 counts
+    expect(bodyText).not.toContain('0 ENCLAVES');
+    expect(bodyText).toContain('5 ENCLAVES');
+    expect(bodyText).toContain('4 ENCLAVES');
+    expect(bodyText).toContain('2 ENCLAVES');
+
+    // Navigate to Locations directory & verify all 16 clickable Lagos neighbourhoods
     await page.goto('/locations');
     await expect(page.locator('h1')).toContainText('Distinct Places');
-    await expect(page.getByRole('link', { name: 'Banana Island' }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Ikeja GRA' }).first()).toBeVisible();
+    const allSixteenLocations = [
+      'Banana Island',
+      'Old Ikoyi',
+      'Parkview Estate',
+      'Osborne Foreshore',
+      'Eko Atlantic',
+      'Ikoyi',
+      'Victoria Island',
+      'Oniru',
+      'Lekki Phase 1',
+      'Ikate',
+      'Orchid',
+      'Osapa London',
+      'Chevron',
+      'Ajah',
+      'Ikeja GRA',
+      'Magodo Phase 2',
+    ];
+    for (const locName of allSixteenLocations) {
+      await expect(page.getByRole('link', { name: locName, exact: true }).first()).toBeVisible();
+    }
 
     await page.goto('/locations/old-ikoyi');
     await expect(page.locator('h1')).toContainText('Old Ikoyi');
@@ -49,9 +74,24 @@ test.describe.serial('Astra Homes — End-to-End Production Verification Suite',
       'Co-Founder | Strategy, Technology & Brand Experience'
     );
 
-    // Verify Privacy Notice, Terms, Robots, and Sitemap
+    // Verify About, Contact, Privacy Notice, Terms of Use, Robots, and Sitemap
+    await page.goto('/about');
+    await expect(page.locator('h1')).toContainText('Exceptional properties');
+
+    await page.goto('/contact');
+    await expect(page.locator('h1')).toContainText('Begin a Private');
+
+    await page.goto('/terms');
+    await expect(page.locator('body')).toContainText(
+      'Provisional Brand Identity & Pending Incorporation'
+    );
+    await expect(page.locator('body')).toContainText(
+      'No Agency Mandate Established by Website Enquiry'
+    );
+
     const privacyRes = await request.get('/privacy');
     expect(privacyRes.status()).toBe(200);
+    expect(await privacyRes.text()).toContain('Database Row Level Security (RLS)');
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
     expect(await robotsRes.text()).toContain('Disallow: /admin');
@@ -294,9 +334,14 @@ test.describe.serial('Astra Homes — End-to-End Production Verification Suite',
     await page.getByRole('button', { name: /sign in to operations desk/i }).click();
     await expect(page).toHaveURL(/\/admin$/);
 
-    // Buyer CRM: verify enquiry appears, update pipeline stage & add private internal note
+    // Buyer CRM: verify enquiry appears, test NDPA personal data correction & internal note
     await page.goto('/admin/buyers');
     await expect(page.locator('body')).toContainText('Chinedu Okafor');
+    await page.getByRole('button', { name: /correct contact/i }).first().click();
+    await page.fill('#bc-name', 'Chinedu Okafor-Verified');
+    await page.getByRole('button', { name: /save correction/i }).click();
+    await expect(page.locator('body')).toContainText('Chinedu Okafor-Verified');
+
     await page
       .getByRole('button', { name: /internal notes & follow-ups/i })
       .first()

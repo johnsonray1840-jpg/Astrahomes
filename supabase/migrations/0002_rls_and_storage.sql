@@ -308,6 +308,26 @@ BEGIN
         ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
       )
     ON CONFLICT (id) DO NOTHING;
+
+    -- Explicit storage.objects RLS policies:
+    -- 1. property-media: public read, authenticated staff upload/delete
+    DROP POLICY IF EXISTS property_media_objects_public_read ON storage.objects;
+    CREATE POLICY property_media_objects_public_read ON storage.objects
+      FOR SELECT TO anon, authenticated
+      USING (bucket_id = 'property-media');
+
+    DROP POLICY IF EXISTS property_media_objects_staff_write ON storage.objects;
+    CREATE POLICY property_media_objects_staff_write ON storage.objects
+      FOR ALL TO authenticated
+      USING (bucket_id = 'property-media' AND public.is_authorised_staff())
+      WITH CHECK (bucket_id = 'property-media' AND public.is_authorised_staff());
+
+    -- 2. private-documents: ZERO anon/public access; authenticated staff only (served via short-lived signed URLs)
+    DROP POLICY IF EXISTS private_documents_objects_staff_only ON storage.objects;
+    CREATE POLICY private_documents_objects_staff_only ON storage.objects
+      FOR ALL TO authenticated
+      USING (bucket_id = 'private-documents' AND public.is_authorised_staff())
+      WITH CHECK (bucket_id = 'private-documents' AND public.is_authorised_staff());
   END IF;
 END
 $$;

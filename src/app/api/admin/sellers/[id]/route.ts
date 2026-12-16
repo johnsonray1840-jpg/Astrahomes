@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { verifyApiStaffRequest } from '@/lib/auth/session';
+import { sanitizePlainText } from '@/lib/validation/schemas';
 import {
   deletePersonalDataSubjectRecord,
+  updateSellerEnquiryPersonalData,
   updateSellerEnquiryPipeline,
   updateSellerIdentityVerification,
 } from '@/lib/db/admin-repository';
@@ -25,6 +27,25 @@ export async function PATCH(
   }
 
   try {
+    if (body.action === 'correct_personal_data') {
+      const fullName = sanitizePlainText(String(body.full_name ?? ''));
+      const email = String(body.email ?? '').trim().toLowerCase();
+      const phone = sanitizePlainText(String(body.phone ?? ''));
+      if (!fullName || !email.includes('@') || phone.length < 7) {
+        return NextResponse.json(
+          { error: 'Valid full name, email address, and telephone are required.' },
+          { status: 400 }
+        );
+      }
+      await updateSellerEnquiryPersonalData(staff, {
+        sellerEnquiryId: id,
+        fullName,
+        email,
+        phone,
+      });
+      return NextResponse.json({ ok: true });
+    }
+
     if (body.action === 'verify_identity') {
       await updateSellerIdentityVerification(staff, {
         sellerId: id,

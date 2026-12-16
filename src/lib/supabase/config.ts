@@ -15,6 +15,9 @@ export function getSupabasePublicKey(): string | undefined {
 }
 
 export function isSupabaseConfigured(): boolean {
+  if (process.env.ASTRA_TEST_BOOTSTRAP === '1') {
+    return false;
+  }
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() && getSupabasePublicKey()
   );

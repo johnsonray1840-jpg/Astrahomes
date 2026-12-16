@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MessageSquare, Trash2 } from 'lucide-react';
+import { Edit3, MessageSquare, Trash2, X } from 'lucide-react';
 import {
   BUYER_PIPELINE_STAGES,
   BUYER_TIMELINE_LABELS,
@@ -25,9 +25,55 @@ export function BuyersCrmWorkspace({
   canEraseData: boolean;
 }) {
   const router = useRouter();
+  const editDialogRef = useRef<HTMLDialogElement>(null);
   const [stageFilter, setStageFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [activeCrmTarget, setActiveCrmTarget] = useState<BuyerEnquiryRecord | null>(null);
+  const [editTarget, setEditTarget] = useState<BuyerEnquiryRecord | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editError, setEditError] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+
+  function openCorrectionModal(enquiry: BuyerEnquiryRecord) {
+    setEditTarget(enquiry);
+    setEditName(enquiry.full_name);
+    setEditEmail(enquiry.email);
+    setEditPhone(enquiry.phone);
+    setEditError('');
+    editDialogRef.current?.showModal();
+  }
+
+  async function handleSaveCorrection(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editTarget) return;
+    setEditError('');
+    setEditSaving(true);
+    try {
+      const res = await fetch(`/api/admin/buyers/${editTarget.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'correct_personal_data',
+          full_name: editName,
+          email: editEmail,
+          phone: editPhone,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setEditError(data.error ?? 'Unable to save correction.');
+        return;
+      }
+      editDialogRef.current?.close();
+      router.refresh();
+    } catch {
+      setEditError('Network error.');
+    } finally {
+      setEditSaving(false);
+    }
+  }
 
   async function handlePipelineChange(
     enquiry: BuyerEnquiryRecord,
@@ -259,14 +305,24 @@ export function BuyersCrmWorkspace({
                 </button>
 
                 {canEraseData && (
-                  <button
-                    type="button"
-                    onClick={() => handleErase(item)}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 border border-red-200 text-red-700 text-xs uppercase tracking-[0.1em] cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Erase Personal Data</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openCorrectionModal(item)}
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 border border-stone text-charcoal text-xs uppercase tracking-[0.1em] hover:border-charcoal cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Correct Contact</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleErase(item)}
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 border border-red-200 text-red-700 text-xs uppercase tracking-[0.1em] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Erase Personal Data</span>
+                    </button>
+                  </div>
                 )}
               </div>
             </article>
@@ -282,6 +338,87 @@ export function BuyersCrmWorkspace({
           onClose={() => setActiveCrmTarget(null)}
         />
       )}
+
+      <dialog
+        ref={editDialogRef}
+        aria-labelledby="buyer-correct-title"
+        className="w-[min(500px,94dvw)] bg-offwhite text-charcoal border border-stone p-0 m-auto shadow-2xl"
+      >
+        <form onSubmit={handleSaveCorrection} className="p-6 sm:p-8 space-y-4 text-xs">
+          <div className="flex items-center justify-between pb-4 border-b border-stone">
+            <div>
+              <p className="eyebrow-label text-champagne-dark">
+                NDPA DATA CORRECTION · {editTarget?.reference_code}
+              </p>
+              <h1 id="buyer-correct-title" className="font-editorial text-2xl">
+                Correct Buyer Contact Details
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => editDialogRef.current?.close()}
+              aria-label="Close correction dialog"
+              className="min-h-[38px] min-w-[38px] inline-grid place-items-center border border-stone cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div>
+            <label htmlFor="bc-name" className="block font-semibold uppercase mb-1">
+              Full Name *
+            </label>
+            <input
+              id="bc-name"
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full min-h-[44px] px-3 bg-ivory/60 border border-stone"
+            />
+          </div>
+          <div>
+            <label htmlFor="bc-email" className="block font-semibold uppercase mb-1">
+              Email Address *
+            </label>
+            <input
+              id="bc-email"
+              type="email"
+              required
+              value={editEmail}
+              onChange={(e) => setEditEmail(e.target.value)}
+              className="w-full min-h-[44px] px-3 bg-ivory/60 border border-stone"
+            />
+          </div>
+          <div>
+            <label htmlFor="bc-phone" className="block font-semibold uppercase mb-1">
+              Telephone *
+            </label>
+            <input
+              id="bc-phone"
+              required
+              value={editPhone}
+              onChange={(e) => setEditPhone(e.target.value)}
+              className="w-full min-h-[44px] px-3 bg-ivory/60 border border-stone"
+            />
+          </div>
+          {editError && <p className="text-red-700">{editError}</p>}
+          <div className="pt-3 border-t border-stone flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => editDialogRef.current?.close()}
+              className="min-h-[42px] px-4 border border-stone uppercase font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={editSaving}
+              className="min-h-[42px] px-5 bg-charcoal text-offwhite uppercase font-semibold cursor-pointer"
+            >
+              {editSaving ? 'Saving...' : 'Save Correction'}
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
   );
 }

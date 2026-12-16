@@ -24,7 +24,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `rm -rf .data-test && ASTRA_DATA_DIR=.data-test ASTRA_TEST_BOOTSTRAP=1 PORT=${PORT} npm run start`,
+    command: `rm -rf .data-test && NEXT_PUBLIC_SUPABASE_URL="" NEXT_PUBLIC_SUPABASE_ANON_KEY="" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="" SUPABASE_SERVICE_ROLE_KEY="" ASTRA_DATA_DIR=.data-test ASTRA_TEST_BOOTSTRAP=1 PORT=${PORT} npm run start`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,
